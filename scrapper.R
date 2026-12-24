@@ -30,8 +30,13 @@ resp <- request(url_preps) |>
   req_headers(
     `User-Agent` = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"
   ) |>
-  req_options(ssl_verifypeer = 0) |>       # Contorna validação da cadeia ICP-Brasil
-  req_retry(max_tries = 3, backoff = ~ 5) |> # Tenta até 3 vezes em caso de oscilação
+  req_options(ssl_verifypeer = 0, connecttimeout = 30) |>
+  req_timeout(120) |>
+  req_retry(
+    max_tries = 6,
+    retry_on_failure = TRUE,          # repete também em falha de conexão
+    backoff = function(i) 30 * i      # espera 30s, 60s, 90s...
+  ) |>
   req_perform()
 
 # ---------------------------------------------------------
